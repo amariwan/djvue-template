@@ -1,0 +1,94 @@
+{
+  "_note": "Convention file — documents all skills, commands, and hooks in this .claude/ directory. Not natively loaded by Claude Code.",
+  "name": "{{ cookiecutter.project_slug }}",
+  "version": "1.0.0",
+  "description": "AI skills and commands for {{ cookiecutter.project_name }}",
+
+  "skills": [
+    {
+      "name": "new-feature",
+      "path": "skills/new-feature.md",
+      "command": "commands/new-feature.md",
+      "description": "End-to-end feature development (Django API + Vue frontend)"
+    },
+    {
+      "name": "new-api-endpoint",
+      "path": "skills/new-api-endpoint.md",
+      "command": "commands/new-api-endpoint.md",
+      "description": "Add a new Django REST API endpoint"
+    },
+    {
+      "name": "new-vue-component",
+      "path": "skills/new-vue-component.md",
+      "command": "commands/new-vue-component.md",
+      "description": "Create a Vue component, composable, or Pinia store"
+    },
+    {
+      "name": "debug",
+      "path": "skills/debug.md",
+      "command": "commands/debug.md",
+      "description": "Systematic debugging for backend and frontend"
+    },
+    {
+      "name": "migrate",
+      "path": "skills/migrate.md",
+      "command": "commands/migrate.md",
+      "description": "Safe Django migration workflow"
+    },
+    {
+      "name": "security",
+      "path": "skills/security.md",
+      "command": "commands/security.md",
+      "description": "Security checklist for endpoints and auth changes"
+    },
+    {
+      "name": "plan",
+      "path": "commands/plan.md",
+      "description": "Structured planning before implementation"
+    },
+    {
+      "name": "review",
+      "path": "commands/review.md",
+      "description": "Self-review checklist before PR"
+    },
+    {
+      "name": "pr",
+      "path": "commands/pr.md",
+      "description": "Pre-flight checks and PR creation"
+    }
+  ],
+
+  "hooks": [
+    {
+      "name": "pre_tool_use",
+      "path": "hooks/pre_tool_use.py",
+      "event": "PreToolUse",
+      "description": "Blocks git commit and git push — enforces /pr workflow"
+    },
+    {
+      "name": "post_tool_use",
+      "path": "hooks/post_tool_use.py",
+      "event": "PostToolUse",
+      "description": "Auto-runs ruff (Python) or eslint (Vue/TS) after file edits"
+    }
+  ],
+
+  "memory": [
+    {
+      "name": "project",
+      "path": "memory/project.md",
+      "description": "Stack, ports, and key project decisions"
+    },
+    {
+      "name": "patterns",
+      "path": "memory/patterns.md",
+      "description": "Coding patterns and templates specific to this project"
+    }
+  ],
+
+  "context": [
+    "docs/ai-context/architecture-decisions.md",
+    "docs/ai-context/anti-patterns.md",
+    "docs/ai-context/data-models.md"
+  ]
+}

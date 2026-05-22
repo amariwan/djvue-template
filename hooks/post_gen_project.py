@@ -270,7 +270,19 @@ repos:
         with open('.pre-commit-config.yaml', 'w') as f:
             f.write(pre_commit_config.strip())
         
-        print("  ✓ Pre-commit configuration created")
+        # Append conventional commits hook
+        with open('.pre-commit-config.yaml', 'a') as f:
+            f.write("""
+  # Conventional Commits — enforce commit message format
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.4.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [feat, fix, docs, style, refactor, perf, test, chore, ci, build, revert]
+""")
+
+        print("  ✓ Pre-commit configuration created (incl. conventional commits)")
 
 
 def create_setup_script():
@@ -500,18 +512,87 @@ def print_success_message():
     print("\nHappy coding! 🚀")
 
 
+def cleanup_ai_tools():
+    """Remove AI config files for tools not selected via ai_tool variable."""
+    ai_tool = '{{ cookiecutter.ai_tool }}'
+    if ai_tool == 'all':
+        print("  ✓ All AI tool configs kept (ai_tool=all)")
+        return
+
+    # Map each tool to the files/dirs it owns
+    tool_ownership = {
+        'claude-code': ['.claude', 'CLAUDE.md'],
+        'cursor':      ['.cursorrules'],
+        'windsurf':    ['.windsurfrules'],
+        'codex':       ['AGENTS.md'],
+    }
+
+    # Copilot instructions go with claude-code (GitHub Actions already present)
+    copilot_file = '.github/copilot-instructions.md'
+
+    removed = []
+    for tool, paths in tool_ownership.items():
+        if tool != ai_tool:
+            for p in paths:
+                path = PROJECT_DIR / p
+                if path.is_dir():
+                    remove_dir(path)
+                    removed.append(p)
+                elif path.exists():
+                    remove_file(path)
+                    removed.append(p)
+
+    # Remove copilot instructions unless claude-code was selected
+    if ai_tool != 'claude-code':
+        copilot_path = PROJECT_DIR / copilot_file
+        if copilot_path.exists():
+            remove_file(copilot_path)
+            removed.append(copilot_file)
+
+    if removed:
+        print(f"  ✓ AI tool set to '{ai_tool}' — removed: {', '.join(removed)}")
+    else:
+        print(f"  ✓ AI tool set to '{ai_tool}'")
+
+
+def setup_claude_hooks():
+    """Make Claude Code hook scripts executable."""
+    hooks_dir = PROJECT_DIR / '.claude' / 'hooks'
+    if hooks_dir.exists():
+        for hook_file in hooks_dir.glob('*.py'):
+            hook_file.chmod(0o755)
+        print("  ✓ Claude Code hooks configured")
+
+
+def validate_claude_settings():
+    """Verify .claude/settings.json is valid JSON after generation."""
+    import json
+    settings_path = PROJECT_DIR / '.claude' / 'settings.json'
+    if settings_path.exists():
+        try:
+            with open(settings_path) as f:
+                json.load(f)
+            print("  ✓ .claude/settings.json is valid JSON")
+        except json.JSONDecodeError as e:
+            print(f"  ✗ .claude/settings.json is invalid JSON: {e}")
+            print("    Please check for Jinja2 variable syntax errors in the template")
+
+
 def main():
     """Run all post-generation hooks."""
     print("\n" + "="*60)
     print("Running post-generation setup...")
     print("="*60)
-    
+
     clean_up_files()
+    cleanup_ai_tools()
     create_directories()
     # Don't create env files - let setup.sh handle database detection
     # create_env_files()
     initialize_git()
     install_pre_commit()
+    setup_claude_hooks()
+    validate_claude_settings()
     # Don't create setup script - we already have one in template
     # create_setup_script()
     print_success_message()

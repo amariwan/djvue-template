@@ -42,5 +42,6 @@
   "use_pytest": "y",
   "use_eslint": "y",
   "use_prettier": "y",
-  "open_source_license": ["MIT", "BSD", "Apache Software License 2.0", "GNU General Public License v3", "Not open source"]
+  "open_source_license": ["MIT", "BSD", "Apache Software License 2.0", "GNU General Public License v3", "Not open source"],
+  "ai_tool": ["all", "claude-code", "cursor", "windsurf", "codex"]
 }

@@ -1,0 +1,84 @@
+# Cursor Rules — {{ cookiecutter.project_name }}
+
+## Stack
+
+- Backend: Django {{ cookiecutter.django_version }} (Python {{ cookiecutter.python_version }})
+- Frontend: Vue.js {{ cookiecutter.vue_version }} (Node {{ cookiecutter.node_version }})
+- Database: {{ cookiecutter.database }}
+- Auth: {{ cookiecutter.api_authentication }}{% if cookiecutter.use_typescript == 'y' %}
+- TypeScript: strict mode enabled{% endif %}{% if cookiecutter.css_framework == 'tailwindcss' %}
+- CSS: Tailwind CSS{% elif cookiecutter.css_framework == 'bootstrap-vue-3' %}
+- CSS: Bootstrap Vue 3{% endif %}{% if cookiecutter.use_celery == 'y' %}
+- Tasks: Celery + Redis{% endif %}
+
+## Mandatory Workflow
+
+Every change must follow this sequence:
+
+  Plan → Spike (if unclear) → Implement → Self-Review → Tests → PR
+
+Never skip. Never commit or push directly.
+
+## Non-Negotiable Rules
+{% if cookiecutter.use_typescript == 'y' %}
+1. NO `any` in TypeScript — use proper types or `unknown` with narrowing
+2. Explicit return types on all composables
+3. All API response shapes defined in `frontend/src/types/`
+{% else %}
+1. JSDoc on all exported functions
+{% endif %}
+4. DRY: no copy-paste logic — extract into utilities or composables
+5. KISS: simplest working solution, no premature abstraction
+6. TDD: tests written alongside implementation, never after
+7. NEVER run `git commit` or `git push` — use the PR workflow
+8. No debug artifacts in commits (`console.log`, `debugger`, `pdb.set_trace`)
+
+## Django Patterns
+
+- Apps: `backend/apps/<name>/`
+- Settings: `backend/config/settings/{base,development,production,testing}.py`
+- Views orchestrate — models own data — services handle complex logic
+- Class-Based Views for CRUD; function views for one-offs
+- Serializers validate ALL user input
+- Always set explicit `permission_classes` on new views
+- ORM only — no raw SQL without an inline comment
+- Type hints on all function signatures
+
+## Vue.js Patterns
+
+- Composition API only (no Options API)
+- All API calls: `frontend/src/services/` (never raw axios in components)
+- Cross-component state: Pinia stores in `frontend/src/stores/`
+- Reusable logic: composables in `frontend/src/composables/` prefixed with `use`
+- Components: PascalCase `.vue` files
+{% if cookiecutter.css_framework == 'tailwindcss' %}
+- Styles: utility-first Tailwind, dark mode via `dark:` variant
+{% endif %}
+
+## Testing
+
+- Backend: `pytest` — `backend/apps/<name>/tests/test_<module>.py`
+- Frontend: `vitest` — `frontend/src/**/__tests__/<name>.test.ts`
+- Required: happy path + error cases + edge cases
+
+## Key Paths
+
+```
+backend/apps/              Django feature apps
+backend/config/settings/   Environment settings
+frontend/src/components/   Vue components (PascalCase)
+frontend/src/composables/  Reusable composables (use*)
+frontend/src/services/     API service layer
+frontend/src/stores/       Pinia state stores
+frontend/src/types/        TypeScript type definitions
+frontend/src/modules/      Feature modules (auth, dashboard, home)
+```
+
+## Commands
+
+```
+make dev            Start all services
+make test           Run all tests
+make lint           Run all linters
+make format         Auto-format
+```

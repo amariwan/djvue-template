@@ -1,0 +1,74 @@
+{
+  "name": "{{ cookiecutter.project_name }}",
+  "dockerComposeFile": ["../docker-compose.yml"],
+  "service": "backend",
+  "workspaceFolder": "/app",
+  "shutdownAction": "stopCompose",
+
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "{{ cookiecutter.node_version }}"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python",
+        "python.formatting.provider": "none",
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+          "source.fixAll.eslint": "explicit"
+        },
+        "eslint.workingDirectories": [{"directory": "frontend", "changeProcessCWD": true}],
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff"
+        },
+        "[vue]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[typescript]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[javascript]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        }
+      },
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+        "Vue.volar",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ms-azuretools.vscode-docker",
+        "mikestead.dotenv",
+        "eamodio.gitlens",
+        "GitHub.copilot",
+        "anthropics.claude-code"
+      ]
+    }
+  },
+
+  "forwardPorts": [
+    {{ cookiecutter.backend_port }},
+    {{ cookiecutter.frontend_port }}{% if cookiecutter.use_mailhog == 'y' %},
+    8025{% endif %}{% if cookiecutter.database == 'postgresql' %},
+    5432{% elif cookiecutter.database == 'mysql' %},
+    3306{% endif %}{% if cookiecutter.use_redis == 'y' %},
+    6379{% endif %}
+  ],
+
+  "portsAttributes": {
+    "{{ cookiecutter.backend_port }}": {"label": "Django API", "onAutoForward": "notify"},
+    "{{ cookiecutter.frontend_port }}": {"label": "Vue Frontend", "onAutoForward": "openBrowser"}{% if cookiecutter.use_mailhog == 'y' %},
+    "8025": {"label": "MailHog", "onAutoForward": "notify"}{% endif %}
+  },
+
+  "postCreateCommand": "pip install pre-commit && pre-commit install && pre-commit install --hook-type commit-msg",
+
+  "remoteEnv": {
+    "PYTHONPATH": "/app/backend"
+  }
+}

@@ -1,0 +1,52 @@
+# Cursor Rules — djvue-template (Cookiecutter Template Repository)
+
+## What This Repo Is
+
+A cookiecutter template. Files under `{{cookiecutter.project_slug}}/` are Jinja2 templates.
+They are rendered into real projects when `cookiecutter .` is run.
+
+## Critical Rules
+
+1. `{{ variable }}` and `{% if %}` syntax in template files is Jinja2 — do NOT execute or evaluate it
+2. `{{cookiecutter.project_slug}}/.claude/settings.json` must always be valid JSON
+   - Cookiecutter variables only in string values, never in keys or structure
+   - Validate after every edit: `python3 -m json.tool <path>`
+3. When adding new template files, consider if `{% if cookiecutter.use_feature %}` conditionals are needed
+4. After any template change: `cookiecutter . --no-input --overwrite-if-exists && pytest tests/`
+
+## Workflow
+
+```
+Plan → Spike (if unclear) → Implement → Self-Review → Tests → PR
+```
+
+NEVER run `git commit *` or `git push`.
+
+## Testing Template Changes
+
+```bash
+# Generate a test project
+cookiecutter . --no-input --overwrite-if-exists
+
+# Validate JSON files
+python3 -m json.tool my_django_vue_project/.claude/settings.json
+
+# Run template tests
+pytest tests/
+```
+
+## Template Structure
+
+```
+cookiecutter.json                     Template variables (46 options)
+{{cookiecutter.project_slug}}/        Generated project template (Jinja2)
+hooks/pre_gen_project.py              Validation before generation
+hooks/post_gen_project.py             Setup after generation
+tests/                                Template tests (pytest-cookies)
+```
+
+## Code Quality
+
+- Python: ruff + black (line length 88)
+- Template tests: pytest with pytest-cookies fixture
+- No `any` in TypeScript within template files

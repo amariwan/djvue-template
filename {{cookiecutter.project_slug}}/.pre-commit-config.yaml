@@ -91,7 +91,7 @@ repos:
         files: ^frontend/.*\.(js|jsx|ts|tsx|vue)$
         types: [file]
         additional_dependencies: [
-          'eslint@8.57.0',
+          'eslint@9.40.0',
           '@typescript-eslint/eslint-plugin@7.3.1',
           '@typescript-eslint/parser@7.3.1',
           'eslint-plugin-vue@9.23.0',
@@ -186,12 +186,31 @@ exclude: |
     .*\.egg-info/.*
   )$
 
+  # Conventional Commits — enforce commit message format
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.4.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args:
+          - feat
+          - fix
+          - docs
+          - style
+          - refactor
+          - perf
+          - test
+          - chore
+          - ci
+          - build
+          - revert
+
 ci:
   autofix_prs: true
   autofix_commit_msg: |
     [pre-commit.ci] auto fixes from pre-commit hooks
-    
+
     for more information, see https://pre-commit.ci
   autoupdate_schedule: weekly
   autoupdate_commit_msg: '[pre-commit.ci] pre-commit autoupdate'
-  skip: [mypy, eslint, stylelint]  # These require additional setup in CI
+  skip: [mypy, eslint, stylelint, conventional-pre-commit]  # These require additional setup in CI
